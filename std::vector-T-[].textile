@@ -1,4 +1,4 @@
-std::vector<T>[i] 返回的是容器里第i个元素的引用， 所以std::vector<T>[i] = T1; 会直接修改第i个元素的值为T2，
+std::vector<T>[i] 返回的是容器里第i个元素的引用， 所以std::vector<T>[i] = T2; 会直接修改第i个元素的值为T2，
 但是 auto b = std::vector<T>[i]得到的b是第i个元素的copy, 因为auto初始一个变量会把reference, const-ness都移除.
 如果想保留reference, 我们可以声明decltype(auto) b = std::vector<T>[i]
 <pre><code>
