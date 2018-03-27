@@ -17,7 +17,7 @@ isLucky(bool)=delete
 isLucky(double)=delete
 </code></pre>
 
-delete还可声明在模板函数和模板类的成员函数，例如
+delete还可声明在模板函数和模板类的成员函数, private是无法实现的，例如
 <pre><code>
 template<typename T>
 void processPointer(T* ptr);
