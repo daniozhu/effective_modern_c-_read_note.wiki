@@ -4,6 +4,8 @@ move operations 只有在需要的时候才会被编译器生成， 对类包括
 
 和其他copy operations类似， 如果我们显示申明了那些move operations,则编译器不会再帮我们自动生成。
 但是copy constructor 和copy assignment 是相互独立的，我们自己申明其中一个不会阻止编译器生成另外一个， 然后对于move constructor 和move assignment, 只要我们显示申明其中一个，编译器便不会再为我们生成另外一个，其中的原因可能是编译器认为我们显示申明了其中一个move operation, 那就意味着默认的memberwise 的move是不符合我们要求的，那么另外一个move operation 中的默认memberwise 的move 也是不符合我们要求的，所以不能用自动生成的。
+
 更进一步，如果我们显示声明了任何copy operation， 则编译器不会再为我们生成默认的move operations, 其中的原因也许是编译器认为既然默认的memberwise copy不符合我们要求，那么memberwise move也很有可能不符合我们的要求，所以它不再自动生成。
+同样的，如果我们显示声明了任何move operation, 则编译器不再生成默认的copy operations。
 
 
