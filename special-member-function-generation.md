@@ -8,4 +8,8 @@ move operations 只有在需要的时候才会被编译器生成， 对类包括
 更进一步，如果我们显示声明了任何copy operation， 则编译器不会再为我们生成默认的move operations, 其中的原因也许是编译器认为既然默认的memberwise copy不符合我们要求，那么memberwise move也很有可能不符合我们的要求，所以它不再自动生成。
 同样的，如果我们显示声明了任何move operation, 则编译器不再生成默认的copy operations。
 
+三定律 ： Rule of Three
+如果显示声明了copy constructor, copy assignment operator, destructor中的任意一个，其他两个也需要显式申明出来。
+
+
 
