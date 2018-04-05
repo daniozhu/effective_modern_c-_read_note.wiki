@@ -8,7 +8,7 @@ move operations 只有在需要的时候才会被编译器生成， 对类包括
 更进一步，如果我们显示声明了任何copy operation， 则编译器不会再为我们生成默认的move operations, 其中的原因也许是编译器认为既然默认的memberwise copy不符合我们要求，那么memberwise move也很有可能不符合我们的要求，所以它不再自动生成。
 同样的，如果我们显示声明了任何move operation, 则编译器不再生成默认的copy operations。
 
-三定律 ： Rule of Three
+**三定律** ： Rule of Three
 如果显示声明了copy constructor, copy assignment operator, destructor中的任意一个或两个，其他的很有可能也需要显式申明出来。
-显示声明它们中的任意一个，意味着默认的实现无法正确处理resource manangement, 那么很有可能需要在所有三个地方都自己处理, 比如destructor中正确的释放资源。所以如果显示声明了destructor, 那就意味着有资源需要自己handle, 默认的memberwise 的copy operations不能让编译器自动创建。
-
+显示声明它们中的任意一个，意味着默认的实现无法正确处理resource manangement, 那么很有可能需要在所有三个地方都自己处理, 比如destructor中正确的释放资源。所以如果显示声明了destructor, 那就意味着有资源需要自己handle, 默认的memberwise 的copy operations无法满足需要，暗示我们需要自己提供copy operations.
+注意， c++11里显示申明destructor并不会阻止编译器生成默认的copy operations, 但它是一个信号，提示我们需要提供资金的copy operations.
