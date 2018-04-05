@@ -12,3 +12,8 @@ move operations 只有在需要的时候才会被编译器生成， 对类包括
 如果显示声明了copy constructor, copy assignment operator, destructor中的任意一个或两个，其他的很有可能也需要显式申明出来。
 显示声明它们中的任意一个，意味着默认的实现无法正确处理resource manangement, 那么很有可能需要在所有三个地方都自己处理, 比如destructor中正确的释放资源。所以如果显示声明了destructor, 那就意味着有资源需要自己handle, 默认的memberwise 的copy operations无法满足需要，暗示我们需要自己提供copy operations.
 注意， c++11里显示申明destructor并不会阻止编译器生成默认的copy operations, 但它是一个信号，提示我们需要提供资金的copy operations.
+
+所以如果需要的话，编译器只有在以下情况都为True的情况下才会生成默认的move operations：
+* 没有显式声明任何copy operations
+* 没有显式声明任何move operations
+* 没有显式声明destructor
