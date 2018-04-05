@@ -31,3 +31,5 @@ public:
   Base& operator=(const Base&) = default;
 }
 </code></pre>
+
+实际上一个好的实践是为你的类声明所有的copy operations, move operations =default如果你希望你的类使用默认实现的话(i.e. memberwise copy/move),这样可以防止以后因为显示声明了比如destructor,导致默认的move operations 无法自动生成，编译器在这样的情况下是不会报错的，因为原来move operations的操作都自动转成了copy operations, 这样有可能引入难以发现的performance问题。
