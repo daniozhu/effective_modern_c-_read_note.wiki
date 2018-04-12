@@ -1,0 +1,8 @@
+some typical usages for std::weak_ptr which doesn't increase the ref count of the object it points to. 
+notes: std::weak_ptr can only work with std::shared_ptr, but not std::unique_ptr
+
+user case1: cache
+TODO:
+
+user case1: observe pattern
+TODO:
