@@ -1,0 +1,77 @@
+<pre><code>
+//CRTP.h
+#pragma once
+#include <iostream>
+
+// Curiously Recurring Template Pattern (CRTP)
+
+template < typename T>
+class Base
+{
+public:
+    void Do() // Base only interface
+    {
+        DoWhat();  // call the Base one as no override
+    }
+
+    void DoWhat() // interface will be implemented differently by derived class without  virtual
+    {
+        cast().DoWhat();
+    }
+
+private:
+    const T& cast() const 
+    {
+        return static_cast<const T&>(*this);
+    }
+
+    T& cast()
+    {
+        return static_cast<T&>(*this);
+    }
+
+private:
+    // to avoid the mistake like below and don't allow to create Base object directly.
+    // class Derived2 : public Base<Derived1>
+    Base() = default;
+    friend T;
+};
+
+// Use the derived class itself as the template of the base class
+class Derived : public Base<Derived>
+{
+public:
+    void DoWhat()
+    {
+        std::cout << "Dowhat from Derived " << std::endl;
+    }
+};
+
+class Derived2 : public Base<Derived2>
+{
+public:
+    void DoWhat()
+    {
+        std::cout << "DoWhat from Dervied2" << std::endl;
+    }
+};
+
+template <typename T>
+void DoWhat(Base<T>& do)
+{
+    do.DoWhat();
+}
+
+//main.cpp
+int main()
+{
+    Derived d1;
+    d1.Do(); //Do is Base interface, but will call Derived DoWhat
+    
+    Derived2 d2;
+    d2.Do(); // same as above
+
+    DoWhat(d1);  // call Derived's DoWhat
+    DoWhat(d2); // call Derived2's DoWhat
+}
+</code></pre>
