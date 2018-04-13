@@ -5,4 +5,4 @@ user case1: cache
 https://github.com/daniozhu/effective_modern_c-_read_note/blob/master/weakptr_cache
 
 user case1: observer pattern
-TODO:
+https://github.com/daniozhu/effective_modern_c-_read_note/blob/master/weakptr_observer
