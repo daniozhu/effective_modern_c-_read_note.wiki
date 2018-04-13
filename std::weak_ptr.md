@@ -4,5 +4,5 @@ notes: std::weak_ptr can only work with std::shared_ptr, but not std::unique_ptr
 user case1: cache
 https://github.com/daniozhu/effective_modern_c-_read_note/blob/master/weakptr_cache
 
-user case1: observe pattern
+user case1: observer pattern
 TODO:
