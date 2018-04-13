@@ -6,3 +6,5 @@ https://github.com/daniozhu/effective_modern_c-_read_note/blob/master/weakptr_ca
 
 user case1: observer pattern
 https://github.com/daniozhu/effective_modern_c-_read_note/blob/master/weakptr_observer
+
+anytime when there could be a dangle pointer, we can consider using std::weak_ptr, meaning we just want to access the object but don't want to control its lifetime.
