@@ -34,3 +34,9 @@ std::make_unique有类似的情况， 但是它在C++14才可用， std::make_sh
 std::make_shared还存在std::make_unique没有的问题。
 一个是如果类重写了operator new 和 operator delete, 那么这个类就不适合用std::make_shared， 因为make_shared会用std::allocate_shared分配能够容纳类object和control block的内存块， 这和用户重写的new 是不兼容的。
 std::make_shared分配同一个内存块给control block和类对象，当对象的reference count为零时，它的析构函数被调用，但是这个内存块也还不能够被释放，因为control block还存有其他一些信息， 比如weak_ptr 的reference count. 它可能还不为零。只有control block也被析构后，整个内存块才可以被释放。
+所以如果我们的类对象很大，而且weak_ptr 可能存活的时间比shared_ptr长，那么大块的内存就会被长时间占用，虽然对象本身已经可以被析构。 那么我们就要回到std::shared<Widget>(new Widget)的方式了，那样可以确保大对象占用的内存会被及时释放，允许control block还占用着少量内存。
+那之前的exception leak的问题怎么解决呢， 可以通过小的顺序调整, std::move可以避免值拷贝导致的不必要的ref count increase/decrease
+<pre><code>
+auto pWidget = std::shared_ptr(new Widget);
+processWidget(std::move(pWidget), caculatePriority());
+</code></pre>
