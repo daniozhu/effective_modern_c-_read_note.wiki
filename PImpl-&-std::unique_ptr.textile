@@ -1,0 +1,41 @@
+Pimpl idiom 一般可以用std::unique_ptr来保存impl指针, 如下所示。
+注意析构函数， 虽然我们没有任何代码在Widget的析构函数里， 我们还是需要将它声明在Widget.h, 定义在Widget.cpp里， 原因是：
+如果我们不声明Widget的析构函数，编译器会为我们声明一个，而且是inline在Widget.h， 在默认的析构函数里，编译器会插入代码去析构Widget的所有data members, 这个例子里是m_pImpl, 类型为std::unique_ptr<WidgetImpl>, 析构的时候会delete 里面的raw pointer, 类型为WidgetImpl, 编译器会在这个时候检查是不是完整的类型，但是这个时候Widget.cpp还不可见， 即WidgetImpl的定义还没出现， 所以会报 “can't delete an incomplete type” 的错误。 申明析构=default也会有同样的问题。 
+
+<pre><code>
+//widget.h
+
+class Widget
+{
+public:
+    Widget();
+    ~Widget();
+   // ~Widget() = default;
+
+private:
+    class WidgetImpl;
+    std::unique_ptr<WidgetImpl>  m_pImpl;
+};
+
+// widget.cpp
+#include "Widget.h"
+
+#include <string>
+#include <vector>
+
+class Widget::WidgetImpl
+{
+private:
+    std::string  m_name;
+    std::vector<int> m_items;
+};
+
+Widget::Widget()
+    : m_pImpl(std::make_unique<WidgetImpl>())
+{
+}
+
+Widget::~Widget()
+{}
+</code></pre>
+
