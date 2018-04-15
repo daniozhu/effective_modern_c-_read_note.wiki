@@ -13,8 +13,8 @@ public:
    // ~Widget() = default;
 
 private:
-    class WidgetImpl;
-    std::unique_ptr<WidgetImpl>  m_pImpl;
+    class Impl;
+    std::unique_ptr<Impl>  m_pImpl;
 };
 
 // widget.cpp
@@ -23,7 +23,7 @@ private:
 #include <string>
 #include <vector>
 
-class Widget::WidgetImpl
+class Widget::Impl
 {
 private:
     std::string  m_name;
@@ -31,7 +31,7 @@ private:
 };
 
 Widget::Widget()
-    : m_pImpl(std::make_unique<WidgetImpl>())
+    : m_pImpl(std::make_unique<Impl>())
 {
 }
 
