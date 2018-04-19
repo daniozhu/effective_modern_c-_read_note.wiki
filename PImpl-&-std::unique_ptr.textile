@@ -1,10 +1,10 @@
 Pimpl idiom 一般可以用std::unique_ptr来保存impl指针, 这样我们不需要自己delete impl，如下所示。
 注意析构函数， 虽然我们没有任何代码在Widget的析构函数里， 我们还是需要将它声明在Widget.h, 定义在Widget.cpp里， 原因是：
-如果我们不声明Widget的析构函数，编译器会为我们声明一个，而且是inline在Widget.h， 在默认的析构函数里，编译器会插入代码去析构Widget的所有data members, 这个例子里是m_pImpl, 类型为std::unique_ptr<WidgetImpl>, 析构的时候会delete 里面的raw pointer, 类型为WidgetImpl, 编译器会在这个时候检查是不是完整的类型，但是这个时候Widget.cpp还不可见， 即WidgetImpl的定义还没出现， 所以会报 “can't delete an incomplete type” 的错误。 在头文件中申明析构=default也不能解决这个问题，因为定义还是inline在一起。
+如果我们不声明Widget的析构函数，编译器会为我们声明一个，而且是inline在Widget.h， 在默认的析构函数里，编译器会插入代码去析构Widget的所有data members, 这个例子里是m_pImpl, 类型为std::unique_ptr<Widget::Impl>, 析构的时候会delete 里面的raw pointer, 类型为Widget::Impl, 编译器会在这个时候检查是不是完整的类型，但是这个时候Widget.cpp还不可见， 即Widget::Impl的定义还没出现， 所以会报 “can't delete an incomplete type” 的错误。 在头文件中申明析构=default也不能解决这个问题，因为编译器给的定义还是inline在头文件里。
 
-显示声明析构函数会阻止编译器生成默认的move operations, 但是默认的move operations行为的确是我们期望的，那么我们需要再显示声明它们， 实现的时候=default 就可以了。注意不能在头文件里直接=default, 原因如下：
-1. 对于move assignment, 在将传入的rhs.m_pImpl赋值给this.m_pImpl之前， this.m_pImpl会被先销毁掉，
-
+显示声明析构函数会阻止编译器生成默认的move operations, 但是默认的move operations行为的确是我们期望的，那么我们需要再显示声明它们， 实现的时候=default 就可以了。注意不能在头文件里直接=default, 即定义也inline在头文件里, 原因如下：
+1. 对于move assignment, 在将传入的rhs.m_pImpl赋值给this.m_pImpl之前， this.m_pImpl会被先销毁掉，所以也会有上面incomplete type的问题。
+2. move constructor有点不一样，编译器会生成代码去销毁m_pImpl在抛出异常的情况下，即使noexcept, 所以也需要完整的Widget::Impl
 <pre><code>
 //widget.h
 
@@ -13,10 +13,13 @@ class Widget
 public：
     Widget();
     ~Widget();
-   // ~Widget() = default;
+   // ~Widget() = default; //Won't work, Can't delete an incomplete type
    
    Widget(Widget&& rhs) noexcept;
+   // Widget(Widget&& rhs) noxcept = default;  //Won't work, same as above
+   
    Widget& operator=(Widget&& rhs) noexcept;
+   // Widget& operator=(Widget&& rhs) noexcept = default; //Won't work, same as above
 
 private:
     class Impl;
