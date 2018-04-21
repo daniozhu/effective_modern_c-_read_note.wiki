@@ -21,6 +21,12 @@ public：
    Widget& operator=(Widget&& rhs) noexcept;
    // Widget& operator=(Widget&& rhs) noexcept = default; //Won't work, same as above
 
+   // since we have std::unique_ptr as a data member, we should define our own copy operations as well
+   // otherwise, the compiler generated ones will do member-wise copy (shadow copy), so the pointer managed by
+   // unique_ptr would be released multiple times.   
+   Widget(const Widget& rhs);
+   Widget& operator=(const Widget& rhs);
+
 private:
     class Impl;
     std::unique_ptr<Impl>  m_pImpl;
@@ -47,5 +53,42 @@ Widget::Widget()
 Widget::~Widget() = default;
 Widget::Widget(Widget&& rhs) noexcept = default;
 Widget& Widget::operator=(Widget&& rhs) noexcept = default;
+
+Widget::Widget(const Widget& rhs)
+{
+    // compiler generated copy constructor for Impl
+    // i.e. 
+   /* Impl::Impl(const Impl& rhs)
+    {
+        m_name = rhs.m_name;
+        m_items = rhs.m_items;
+    }*/
+    m_pImpl = std::make_unique<Impl>(*rhs.m_pImpl); // we new an Impl with the copy constructor above and managed with std::unique_ptr  
+}
+
+Widget& Widget::operator=(const Widget& rhs)
+{
+    if (this == &rhs)
+        return *this;
+
+    if (!rhs.m_pImpl)
+        m_pImpl.reset(); // default is reset to nullptr
+    else if (!m_pImpl)  // current m_pImpl is null, just new an Impl with copying the rhs's, then managered with unique_ptr
+        m_pImpl = std::make_unique<Impl>(*rhs.m_pImpl);
+    else  
+        // current m_pImpl is not null, we copy the data member from rhs's Impl to current Impl by using the compiler generated assignment operator 
+        // e.g.
+       /* Impl& Impl::operator=(const Impl& rhs)
+        {
+            ...
+            m_name = rhs.m_name;
+            m_items = rhs.items; 
+
+            return *this; 
+        }*/
+        *m_pImpl = *rhs.m_pImpl;
+
+    return *this;
+}
 </code></pre>
 
