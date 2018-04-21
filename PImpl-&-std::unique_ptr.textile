@@ -21,6 +21,7 @@ public：
    Widget& operator=(Widget&& rhs) noexcept;
    // Widget& operator=(Widget&& rhs) noexcept = default; //Won't work, same as above
 
+
    // since we have std::unique_ptr as a data member, we should define our own copy operations as well
    // otherwise, the compiler generated ones will do member-wise copy (shadow copy), so the pointer managed by
    // unique_ptr would be released multiple times.   
