@@ -6,3 +6,8 @@ void f(Widget&& w)
 
 表达式的类型与它是lvalue还是rvalue没有关系，判断一个表达式是lvalue还是rvalue的依据主要是看能否取得它的地址，能就是lvalue,反之rvalue.
 上面例子我们可以在f函数中去取w的地址，i.e. auto p = &w;
+
+* std::move 无条件的执行cast to rvalue, 它本身不会move任何东西
+* std::forward 只有在参数本身绑定的是一个rvalue的时候才会cast to rvalue
+* 在运行时， 两者不会干任何事情
+* 对const 对象调用std::move会被当成copy, e.g. const std::string val = "test"; auto val2 = std::move(val); //val被拷贝到val2, 而不是move, 即val2调用std::string的copy构造函数而不是move构造函数, 因为val被申明为const,它无法被move.
