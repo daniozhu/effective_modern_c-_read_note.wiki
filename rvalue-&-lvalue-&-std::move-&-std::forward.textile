@@ -14,7 +14,7 @@ void f(Widget&& w)
 
 
 下面的param叫做universal reference, 它既可以代表rvalue reference, 也可以代表lvalue reference, 甚至包含const, violatle.
-`
+<pre><code>
 template<typename T>
 void f(T&& param);    // param is universal reference.
 
@@ -22,5 +22,4 @@ Widget w;
 f(w);   // lvalue passed to f, param's type is Widget&, i.e. an lvalue reference.
 
 f(std::move(w));  // rvalue passed to f, param's type if Widget&&, i.e. an rvalue reference.
-
-`
+</code></pre>
