@@ -30,3 +30,31 @@ even const can dis-qualify a universal reference:
 template< typename T >
 void f(const T&& param) // param is rvalue reference
 </code></pre>
+
+下面的push_back也不是universal reference, 尽管它的声明样式的确是。
+<pre><code>
+template<class T, class Allocator = allocator<T>>  // from C++
+class vector {                                     // Standards
+public:
+  void push_back(T&& x);
+  …
+};
+</code></pre>
+因为push_back不能脱离vector单独存在， 给定一个类型的vector, 它的声明就是确定的rvalue reference, 例如
+<pre><code>
+std::vector<Widget> v;
+导致vector模板被实例化为如下，可以看到push_back是没有类型推断的（type deduction）.
+class vector<Widget, allocator<Widget>> {
+public:
+  void push_back(Widget&& x);               // rvalue reference
+  …
+};
+但是如下的emplace_back却是universal reference,因为它的类型跟vector T没有关系，所以它每次调用都会有类型推断。
+template<class T, class Allocator = allocator<T>>  // still from
+class vector {                                     // C++
+public:                                            // Standards
+  template <class... Args>
+  void emplace_back(Args&&... args);
+  …
+};
+</code></pre>
