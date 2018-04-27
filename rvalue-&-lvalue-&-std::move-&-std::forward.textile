@@ -25,4 +25,8 @@ f(std::move(w));  // rvalue passed to f, param's type if Widget&&, i.e. an rvalu
 <pre><code>
 template<typename T>
 void f(std::vector<T>&& param);  // param is rvalue reference
+
+even const can dis-qualify a universal reference:
+template<typename T>
+void f(const T&& param) // param is rvalue reference
 </code></pre>
