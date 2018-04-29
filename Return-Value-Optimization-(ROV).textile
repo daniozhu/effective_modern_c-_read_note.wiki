@@ -1,0 +1,13 @@
+下面的代码将应用RVO (Return Value Optimization), 即编译器会将临时对象w直接构造在返回值的内存地址上，避免了拷贝操作。
+pre><code>
+Widget makeWidget()        
+{
+  Widget w;                // local variable
+  …                        // configure w
+  return w;
+}
+</code></pre>
+ROV 需要满足两个条件：
+1. 局部变量的类型跟返回值的类型相同。
+2. 局部变量被返回。
+所以上面的函数没有发生任何copy操作。
