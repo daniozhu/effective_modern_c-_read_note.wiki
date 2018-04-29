@@ -23,3 +23,4 @@ Widget makeWidget()
 }
 </code></pre>
 因为我们现在return的是rvalue reference to Widget， 但是返回值申明是Widget值类型，RVO条件不满足，所以编译器会构造新的返回值，如何构造取决于Widget是否有move constructor, 如果有，w的内容会被move到返回值对象Widget,即调用move constructor, 否则调用copy constructor， 将临时对象的内容拷贝到返回对象中。
+所以这种情况下我们以为优化了代码，其实是限制了编译器去应用更好的优化。
