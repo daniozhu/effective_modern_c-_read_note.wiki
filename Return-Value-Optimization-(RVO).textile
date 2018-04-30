@@ -26,4 +26,12 @@ Widget makeWidget()
 所以这种情况下我们以为优化了代码，其实是限制了编译器去应用更好的优化。
 
 注意即使RVO条件都满足的情况下，编译器不见得会执行copy elision, 那样的话，w就会被当成rvalue, 即等同于返回std::move(w).
+按值传递的函数参数被返回也会应用这个原则，如：
+<pre><code>
+Widget makeWidget(Widget w)       // by-value parameter of same
+{                                 // type as function's return
+  …
+  return w;                       // treat as rvalue, i.e. std::move(w)
+} 
+</code></pre>
 
