@@ -1,0 +1,21 @@
+问题：如下的重载函数, 当我们这样调用的时候logAndAdd(short indx), 其实是universal reference 版本被调用， 因为short跟int不完全匹配，template版本会实例化一个完全匹配的版本，即logAndAdd<short>(short& name),  这样编译会报错，因为names.emplace() 不能从short构造出string.
+<pre><code>
+std::vector<std::string> names;      // global data structure
+
+template<typename T>                   // make log entry and add
+void logAndAdd(T&& name)               // name to data structure
+{
+  auto now = std::chrono::system_clock::now();
+  log(now, "logAndAdd");
+  names.emplace(std::forward<T>(name));
+}
+
+void logAndAdd(int idx)
+{
+  auto now = std::chrono::system_clock::now();
+  log(now, "logAndAdd);
+names.emplace(NameFromIndx(idx)); // suppose NameFromIndx returns the name string given that index
+}
+</code></pre>
+解决方案： Tag dispatch
+
