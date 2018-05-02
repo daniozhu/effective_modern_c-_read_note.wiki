@@ -16,6 +16,7 @@ names.emplace(nameFromIdx(idx)); // suppose nameFromIdx returns the name string 
 }
 </code></pre>
 解决方案： Tag dispatch
+这个时候我们调用logAndAdd(short indx), 将调用到第二个logAndAddImpl重载函数，因为其第二个参数(tag)为true_type
 <pre><code>
 template<typename T>
 void logAndAdd(T&& name)
