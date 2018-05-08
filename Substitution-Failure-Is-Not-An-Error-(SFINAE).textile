@@ -4,7 +4,7 @@ int minus(int i) {
   return -i;
 }
 
-template <typename T>
+template < typename T >
 typename T::value_type minus(const T& t) {
   return -t();
 }
