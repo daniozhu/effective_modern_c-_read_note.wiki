@@ -10,4 +10,5 @@ typename T::value_type minus(const T& t) {
 }
 </code></pre>
 我们调用minus(11)， 编译器会选择第一个版本，返回-11， 但是为了找到最佳的匹配，编译器也会考虑第二个重载版本， 根据参数11类型推导出int, 然后替换T， 得到这样的函数声明 int::value_type minus(const int&t), 这个代码是错误的，因为int没有成员value_type, 那编译器会报错吗？
-不会！如果报错的话，泛型编程会变得很困难，实际上c++标准里有明确的条款规定了这种情况下的行为， 即Substitution Failure Is Not An Error(SFINAE).
+不会！如果报错的话，泛型编程会变得很困难，实际上c++标准里有明确的条款规定了这种情况下编译器的行为， 即Substitution Failure Is Not An Error(SFINAE)， 编译器会忽略掉这个候选版本，继续考虑其他版本.
+
