@@ -54,4 +54,7 @@ void Func(typename enable_if< std::is_class< T >::value, T >::type& t)
 {
  //匹配所有对象类型
 }
+
+当我们调Func(11), T被推断为int， 第一个版本匹配，第二个版本is_class< int >::value为false, 即第一个版本的enable_if被采用，但是它没有type成员，所以substitution failure (SFINAE), 编译器忽略它，第一个重载成为唯一匹配版本。
+如果我们调Func(box) //box 为Box类对象，那么第二个重载版本会被唯一匹配，第一个会substitution failure.
 </code></pre>
