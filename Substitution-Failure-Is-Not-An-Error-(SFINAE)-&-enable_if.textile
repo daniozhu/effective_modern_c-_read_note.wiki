@@ -25,3 +25,33 @@ main()
 }
 </code></pre>
 从中我们可以学到，如果我们不想让某个模板函数重载应用到特定的类型，我们就要在函数声明上就对这种类型导致Substitution Failure, 从而让编译器忽略它，如果编译器选中它作为合适的重载版本，但是函数体内又有substitution failure, 代码就会编译错误.
+
+利用这个特性，我们可以实现enable_if
+<pre><code>
+template< bool, typename T = void >
+struct enable_if 
+{};
+
+template< typename T >
+struct enable_if(true, T)
+{
+  typedef T type;
+}
+
+假设现在我们有个模板函数, 需要对数字类型(int)和对象(class)类型参数用不同的重载
+template< typename T >
+void Func(T& t)
+{}
+像上面这样的模板函数无论是数字类型还是对象类型都会匹配, 所以我们需要写两个版本，但是依然要保留泛型
+template< typename T >
+void Func(typename enable_if<std::is_integral<T>::value, T>::type& t)
+{
+// 匹配所有整数类型
+}
+
+template< typename T >
+void Func(typename enable_if<std::is_class<T>::value, T>::type& t)
+{
+ //匹配所有对象类型
+}
+</code></pre>
