@@ -44,13 +44,13 @@ void Func(T& t)
 {}
 像上面这样的模板函数无论是数字类型还是对象类型都会匹配, 所以我们需要写两个版本，但是依然要保留泛型
 template< typename T >
-void Func(typename enable_if<std::is_integral<T>::value, T>::type& t)
+void Func(typename enable_if< std::is_integral< T >::value, T >::type& t)
 {
 // 匹配所有整数类型
 }
 
 template< typename T >
-void Func(typename enable_if<std::is_class<T>::value, T>::type& t)
+void Func(typename enable_if< std::is_class< T >::value, T >::type& t)
 {
  //匹配所有对象类型
 }
