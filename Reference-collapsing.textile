@@ -1,4 +1,4 @@
-对于如下的模板函数， 编译器在推导模板参数T的时候除了类型还会编码(encode)传给param的参数是左值还是右值:
+对于如下的模板函数(universal reference)， 编译器在推导模板参数T的时候除了类型还会编码(encode)传给param的参数是左值还是右值:
 <pre><code>
 template< typename T >
 void func(T&& param);
@@ -6,10 +6,9 @@ void func(T&& param);
 编码机制很简单， 如果传入的是左值(lvalue), T被推导成左值引用(lvalue reference), 如果传入的是右值(rvalue), T被推导成非引用(non-reference),注意不是右值引用！！！！
 <pre><code>
 Widget widgetFactory();     // 函数返回rvalue
-
 Widget w;                   // 一个变量(lvalue)
 
 func(w);                    // lvalue 传给param, T 被推导成 Widget&
-
 func(widgetFactory());      // rvalue 传给param, T 被推导成 Widget
 </code></pre>
+在两次调用中都是widget对象被传入，但是因为左值和右值的区别，T被推导成不同的类型。
