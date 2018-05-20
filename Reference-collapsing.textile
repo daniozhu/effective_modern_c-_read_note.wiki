@@ -12,3 +12,5 @@ func(w);                    // lvalue 传给param, T 被推导成 Widget&
 func(widgetFactory());      // rvalue 传给param, T 被推导成 Widget
 </code></pre>
 在两次调用中都是widget对象被传入，但是因为左值和右值的区别，T被推导成不同的类型。
+上面func(w), T被推导成Widget&, 用于实例化模板函数之后变成下面样式：
+void func(Widget& && param);
