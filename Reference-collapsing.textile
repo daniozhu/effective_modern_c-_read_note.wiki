@@ -19,5 +19,13 @@ void func(Widget& param);
 
 reference to reference有四种不同的组合，即lvalue ref to lvalue ref, lvalue ref to rvalue ref, rvalue ref to lvalue ref, rvalue ref to rvalue ref, 只要组合中有lvalue ref, 就会被collapse 就会变成lvalue ref, 所以这四种组合中，只有rvalue ref to rvalue ref会被collapse成rvalue ref, 其他三种都collapse成lvalue ref.
 
+reference collapse还有可能发生在auto的类型推导，原理和模板实例过程中的reference collapse相同，
+<pre><code>
+Widget widgetFactory();     // 函数返回rvalue
+Widget w;                   // 一个变量(lvalue)
+auto&& w1 = w;              // auto被推导成widget&, widget& &&w1 collapse 成widget&, i.e. widget& w1 = w
+auto&& w2 = widgetFactory(); // auto被推导成widget, 即widget&& w2 = widgetFactory(), 没有ref to ref, 无需ref collapse.
+</code></pre>
+
 
 
