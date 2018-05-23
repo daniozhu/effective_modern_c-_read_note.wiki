@@ -17,3 +17,7 @@ void func(Widget& && param);
 reference to reference是非法的，但是在某些情况下比如模板实例化中是允许的，编译器最终通过reference collapsing, 将其转为:
 void func(Widget& param);
 
+reference to reference有四种不同的组合，即lvalue ref to lvalue ref, lvalue ref to rvalue ref, rvalue ref to lvalue ref, rvalue ref to rvalue ref, 只要组合中有lvalue ref, 就会被collapse 就会变成lvalue ref, 所以这四种组合中，只有rvalue ref to rvalue ref会被collapse成rvalue ref, 其他三种都collapse成lvalue ref.
+
+
+
