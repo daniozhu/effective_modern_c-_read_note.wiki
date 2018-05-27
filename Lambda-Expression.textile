@@ -1,0 +1,18 @@
+<pre><code>
+class Widget {
+public:
+  …                       
+  void addFilter();
+
+private:
+  int divisor;     
+  std::vector<std::function<bool(int)>> filters;            
+};
+
+void Widget::addFilter(){
+  filters.emplace_back(
+    [=](int value) { return value % divisor == 0; }
+  );
+}
+</code></pre>
+上面的代码可以compile通过， 我们以为
