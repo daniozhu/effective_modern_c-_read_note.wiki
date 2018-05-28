@@ -15,4 +15,26 @@ void Widget::addFilter(){
   );
 }
 </code></pre>
-上面的代码可以compile通过， 我们以为
+上面的代码可以compile通过，看上去也是很安全的，divisor是以值的形式被拷贝到lambda中， 但是事实上是错误的，
+lambda只能捕获在其范围内可见的non-static的局部变量，包括函数参数。 
+上面的divisor 不是局部变量，而是成员变量， 编译能通过是因为成员函数addFilter的参数中有隐式的this指针，它被lambda捕获，所以访问divisor 相当于this->divisor.
+编译器生成的代码类似于如下：
+<pre><code>
+void Widget::addFilter() const
+{
+  auto currentObjectPtr = this;
+  
+  filters.emplace_back(
+    [currentObjectPtr](int value)
+    { return value % currentObjectPtr->divisor == 0; }
+  );
+}</code></pre>
+
+如果我们不指定默认的capture mode, 
+[](int value) { return value % divisor == 0; }
+或者指定变量名
+[divisor](int value) { return value % divisor == 0; }
+编译都不会通过 //error, no local divisor to capture
+
+
+
