@@ -29,6 +29,7 @@ void Widget::addFilter() const
     { return value % currentObjectPtr->divisor == 0; }
   );
 }</code></pre>
+所以被捕获的不是divisor, 而是this指针的拷贝。当Widget被销毁的时候，filters里面的lambda hold的就是dangling pointer.
 
 如果我们不指定默认的capture mode, 
 [](int value) { return value % divisor == 0; }
