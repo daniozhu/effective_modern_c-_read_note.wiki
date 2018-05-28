@@ -17,7 +17,13 @@ void Widget::addFilter(){
 </code></pre>
 上面的代码可以compile通过，看上去也是很安全的，divisor是以值的形式被拷贝到lambda中， 但是事实上是错误的，
 lambda只能捕获在其范围内可见的non-static的局部变量，包括函数参数。 
-上面的divisor 不是局部变量，而是成员变量， 编译能通过是因为成员函数addFilter的参数中有隐式的this指针，它被lambda捕获，所以访问divisor 相当于this->divisor.
+上面的divisor 不是局部变量，而是成员变量, 如果我们不指定默认的capture mode, 
+[](int value) { return value % divisor == 0; }
+或者显式指定变量名
+[divisor](int value) { return value % divisor == 0; }
+编译都会报错 //error, no local divisor to capture
+
+[=]编译能通过是因为成员函数addFilter的参数中有隐式的this指针，它被lambda捕获，所以访问divisor 相当于this->divisor.
 编译器生成的代码类似于如下：
 <pre><code>
 void Widget::addFilter() const
@@ -44,12 +50,35 @@ void doSomeWork()
   …
 }                                 // destroy Widget; filters now holds dangling pointer!
 </code></pre>
+这个问题可以用以下几种方法解决
+<pre><code>
+#1
+void Widget::addFilter() const
+{
+  auto divisorCopy = divisor;                // copy data member
 
-如果我们不指定默认的capture mode, 
-[](int value) { return value % divisor == 0; }
-或者指定变量名
-[divisor](int value) { return value % divisor == 0; }
-编译都会报错 //error, no local divisor to capture
+  filters.emplace_back(
+    [divisorCopy](int value)                 // capture the copy
+    { return value % divisorCopy == 0; }     // use the copy
+  );
+}
+#2
+void Widget::addFilter() const
+{
+  auto divisorCopy = divisor;                // copy data member
+  filters.emplace_back(
+    [=](int value)                           // capture the copy
+    { return value % divisorCopy == 0; }     // use the copy
+  );
+}
+#3
+void Widget::addFilter() const
+{
+  filters.emplace_back(               // C++14:
+    [divisor = divisor](int value)    // copy divisor to closure
+    { return value % divisor == 0; }  // use the copy
+  );
+}
 
-
-
+</code></pre>
+#2的以值拷贝捕获 i.e. [=]仍然是不提倡的, 它会误导阅读者以为lambda closure是自包含(self-contained)，捕获的值与外界的修改绝缘, 其实可能不是。
