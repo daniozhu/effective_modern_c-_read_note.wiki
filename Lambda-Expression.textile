@@ -29,13 +29,32 @@ void Widget::addFilter() const
     { return value % currentObjectPtr->divisor == 0; }
   );
 }</code></pre>
-所以被捕获的不是divisor, 而是this指针的拷贝。当Widget被销毁的时候，filters里面的lambda hold的就是dangling pointer.
+所以被捕获的不是divisor, 而是this指针的拷贝。
+当Widget被销毁的时候，filters里面的lambda hold的就是dangling pointer.
+<pre><code>
+using FilterContainer =                     // as before
+  std::vector<std::function<bool(int)>>;
+
+FilterContainer filters;                    // as before
+
+void doSomeWork()
+{
+  auto pw =                       // create Widget; see
+    std::make_unique<Widget>();   // Item 21 for
+                                  // std::make_unique
+
+  pw->addFilter();                // add filter that uses
+                                  // Widget::divisor
+  …
+}                                 // destroy Widget; filters
+                                  // now holds dangling pointer!
+</code></pre>
 
 如果我们不指定默认的capture mode, 
 [](int value) { return value % divisor == 0; }
 或者指定变量名
 [divisor](int value) { return value % divisor == 0; }
-编译都不会通过 //error, no local divisor to capture
+编译都会报错 //error, no local divisor to capture
 
 
 
