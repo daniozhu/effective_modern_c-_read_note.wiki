@@ -82,3 +82,21 @@ void Widget::addFilter() const
 
 </code></pre>
 #2的以值拷贝捕获 i.e. [=]仍然是不提倡的, 它会误导阅读者以为lambda closure是自包含(self-contained)，捕获的值与外界的修改绝缘, 其实可能不是。
+lambda内部除了局部变量和参数对象还可能依赖全局对象，同一个命名空间内定义的对象以及static对象，这些对象不是被lambda捕获的，而是直接引用，如下例子中， lambda 中的divisor是引用的静态对象不是以值方式捕获的， 它的值被++， 所以filters中hold的lambda的divisor已经不是emplace_back时候的值了。
+<pre><code>
+void addDivisorFilter()
+{
+  static auto calc1 = computeSomeValue1();      // now static
+  static auto calc2 = computeSomeValue2();      // now static
+
+  static auto divisor =                         // now static
+    computeDivisor(calc1, calc2);
+
+  filters.emplace_back(
+    [=](int value)                     // captures nothing!
+    { return value % divisor == 0; }   // refers to above static
+  );
+
+  ++divisor;                           // modify divisor
+}
+</code></pre>
