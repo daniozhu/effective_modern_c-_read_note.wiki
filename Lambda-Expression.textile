@@ -109,3 +109,9 @@ auto func = [pw = std::move(pw)] {pw->xxxx();}
 </code></pre>
 上面例子中的[pw = std::move(pw)]叫init capture, c++14开始支持，
 它能工作是因为，等号的左右两边属于不同的scope 左边属于lambda closure的scope， 等号右边属于定义这个lamdab的scope， 即local pw所在的scope， 所以[pw = pw]看上去像是同一个变量，其实他们分属不同的范围的两个不同的变量。
+
+lambda参数如果是universal reference, 在内部又需要传递给其他函数，用std::forward<decltype(x)>(x)
+<pre><code>
+auto f = [](auto&&... xs)
+         { return normalize(std::forward<decltype(xs)>(xs)...); 
+</code></pre>
