@@ -6,4 +6,4 @@ std::thread t(doAsyncWork);         //基于线程的
 auto fut = std::async(doAsyncWork); //基于任务的
 </code></pre>
 系统的线程资源是有限的，std::thread t(doAsyncWork)有可能会失败，如果没有多余的线程可以分配。
-使用std::async可以把复杂的线程管理工作交给标准库去做。
+使用std::async可以把复杂的线程管理工作交给标准库去做， 而且它可以提供一种机制去获取任务函数的返回值，这个例子中的fut.
