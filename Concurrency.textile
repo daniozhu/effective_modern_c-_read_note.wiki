@@ -8,3 +8,14 @@ auto fut = std::async(doAsyncWork); //基于任务的
 系统的线程资源是有限的，std::thread t(doAsyncWork)有可能会失败，如果没有多余的线程可以分配， 抛出异常会导致程序结束。
 使用std::async可以把复杂的线程管理工作交给标准库去做，而且它可以提供一种机制去获取任务函数的返回值，这个例子中的fut，它还可以捕获线程函数的异常。
 当然某些情况下我们需要直接使用std::thread,比如需要访问底层的线程相关的属性，std::async的返回值无法提供；我们需要而且能够优化自己应用程序的线程操作；实现自己的线程技术等等。但是大部分情况下我们可以直接使用基于任务设计。
+
+* 析构joinable的std::thread会导致程序结束
+<pre><code>
+int main()
+{
+    {
+        std::thread t(doAsyncWork);
+    } // destroy the joinable thread t, cause the program termination.
+}
+</code></pre>
+析构joinable的std::thread后底层的thread of execution会继续执行，会破环stack frame，标准委员会决定这样是很危险的，足以用结束程序来禁止。那为什么不在析构std::thread的时候join呢？原因很简单，会导致不易定位的性能问题。
