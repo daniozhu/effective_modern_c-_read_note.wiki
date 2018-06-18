@@ -18,3 +18,16 @@ int main()
 }
 </code></pre>
 析构joinable的std::thread后，当前stack frame popup，然后进入一个新的stack frame，但是底层的thread of execution会继续执行，它可能还会继续使用stack memory， 这样会悄无声息的修改当前的stack frame，标准委员会决定这样是很危险的，足以用结束程序来禁止。那为什么不在析构std::thread的时候join呢？原因很简单，会导致性能问题，而且不易追踪。
+
+但是如果我们用std::async, 返回的future在析构的时候会block(类似于调用join)
+<pre><code>
+main()
+{
+   {
+      auto fut = std::async(std::launch::async, doAsyncWork);
+
+    } // block until the doAsyncWork is completed
+
+    int i = 100;
+}
+</code></pre>
