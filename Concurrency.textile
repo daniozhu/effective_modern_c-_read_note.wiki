@@ -32,7 +32,7 @@ main()
 }
 </code></pre>
 
-通常情况下，我们需要在两个线程之前做同步时，采取condition variable + mutex的方式，如下所示， flag很重要，如果没有它， reaction task 可能会hang， 原因是有可能detection task notify的时候，reaction task还没有wait.
+通常情况下，我们需要在两个线程之前做同步时，采取condition variable + mutex的方式，如下所示， flag很重要，如果没有它， reaction task 可能会hang， 原因是有可能detection task notify的时候，reaction task还没有wait, 从而导致其永远收不到通知，一直wait, 有了flag, 我们可以在wait的时候测试表达式[]{return flag;}, 只有在其返回false的时候才会去wait， 同样，只有在其返回true，且condition variable 被唤醒的情况下wait才会结束，这样可以防止所谓的“假唤醒”。
 <pre><code>
 std::condition_variable     cv;
 std::mutex                  m;
