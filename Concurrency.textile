@@ -68,3 +68,43 @@ int main()
     d.join();
 }
 </code></pre>
+如果两个线程之前的同步只需完成一次，比如前者完成后通知后者，采用promise-future的方式更为直接
+<pre><code>
+// promise and future
+std::promise<void> p; // no return value
+void reaction()
+{
+    std::cout << "Reaction is done" << std::endl;
+}
+
+void detection()
+{
+    std::thread t( [] 
+    {
+        std::cout << "reaction preparation work is started" << std::endl;
+        for (int i = 10000; i < 20000; i++)
+        {
+            std::cout << i << std::endl;
+        }
+
+        p.get_future().wait(); // suspend until future is set
+        reaction();
+    });
+
+    std::cout << "Do heavy work" << std::endl;
+    for(int i = 0; i < 10000; i++)
+    {
+        std::cout << i <<std::endl;
+    }
+
+    std::cout << "Notify reaction" << std::endl;
+    p.set_value();
+
+    t.join();
+}
+
+int main()
+{
+    detection();
+}
+</code></pre>
