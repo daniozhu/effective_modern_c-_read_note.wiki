@@ -31,3 +31,40 @@ main()
     int i = 100;
 }
 </code></pre>
+
+通常情况下，我们需要在两个线程之前做同步时，采取condition variable + mutex的方式，如下所示， flag很重要，如果没有它， reaction task 可能会hang， 原因是有可能detection task notify的时候，reaction task还没有wait.
+<pre><code>
+std::condition_variable     cv;
+std::mutex                  m;
+bool                        flag(false);
+
+void detection_task()
+{
+    {
+        std::unique_lock<std::mutex> lk(m);
+        flag = true;
+    }
+
+    std::cout << "notifiy reaction task" << std::endl;
+    cv.notify_one();
+}
+
+void reaction_task()
+{
+    std::this_thread::sleep_for(std::chrono::seconds(3));
+    {
+        std::unique_lock<std::mutex> lk(m);
+        cv.wait(lk, [] {return flag; });
+    }
+
+    std::cout << "get notification from detaction task" << std::endl;
+}
+
+int main()
+{
+    std::thread r{ reaction_task };
+    std::thread d{ detection_task };
+    r.join();
+    d.join();
+}
+</code></pre>
