@@ -109,7 +109,7 @@ int main()
 }
 </code></pre>
 
-* std::atomic vs volatile
+std::atomic vs volatile
 std::atomic 表示原子操作， 即在多线程情况下，内部提供了锁和互斥机制, 如下代码
 std::atomic<int> ai=0;
 ++ai;
