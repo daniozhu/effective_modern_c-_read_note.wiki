@@ -31,8 +31,8 @@ void main()
 std::vector<std::shared_ptr<Box>> ptrs;
 ptrs.emplace_back(new Box(10,10), myDeleter);
 </code></pre>
-首先new 了一个box， 然后把返回的原始指针和自定义销毁函数(myDeleter) perfect forward去直接构造一个std::shared_ptr<Box>在vector结尾处, 注意，如果在vector需要扩展长度去容纳这个新的元素的时候抛出异常了，比如内存不够了，那么new 出来的那个box就leak了。
-所以在这样的情况下，我们倾向于构早临时的资源管理对象，在move到容器中：
+首先new 了一个box， 然后把返回的原始指针和自定义销毁函数(myDeleter) perfect forward去直接构造一个std::shared_ptr<Box>在vector结尾处, 注意，如果在vector需要扩展长度去容纳这个新的元素的时候抛出异常了，比如内存不够了，那么之前new 出来的那个box就leak了。
+所以在这样的情况下，我们倾向于构造临时的资源管理对象，然后move到容器中：
 <pre><code>
 std::shared_ptr<Box> spBox{new Box(10,10), myDeleter};
 ptrs.emplace_back(std::move(spBox));
