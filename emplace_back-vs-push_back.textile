@@ -13,14 +13,18 @@ void main()
    //To avoid resize vector and make the test result confused
    boxes.reserve(10); 
    
-   boxes.push_back({10,10}); // construct an un-named temp box, pass it to move construct a box 
-                             // at the end of the vector(first position right now), then destroy the temp box.
+  // construct an un-named temp box, pass it to move construct a box 
+  // at the end of the vector(first position right now), then destroy the temp box.
+   boxes.push_back({10,10}); 
 
-   boxes.push_back(Box(20,20)); // Same as above, just explicitly construct the temp box.
+   // Same as above, just explicitly construct the temp box.
+   boxes.push_back(Box(20,20
+   
+   // Same as above, explicitly construct a temp box, which can be avoided, see below.
+   boxes.emplace_back(Box(30,30)); 
 
-   boxes.emplace_back(Box(30,30)); // Same as above, explicitly construct a temp box, which can be avoided, see below.
-
-   boxes.emplace_back(40,40); // perfect forwarding parameters to construct a box in the vector directly, no temp box.
+   // perfect forwarding parameters to construct a box in the vector directly, no temp box.
+   boxes.emplace_back(40,40); 
 </code></pre>
 如果容器里装的是智能指针或者其他资源管理的对象， 使用emplace_back时需要注意潜在的资源泄漏：
 <pre><code>
